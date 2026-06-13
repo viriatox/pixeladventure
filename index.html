@@ -96,6 +96,7 @@
       </div>
       <div id="letters"></div>
       <button class="btn primary big" id="btnCheck" disabled>VERIFICAR!</button>
+      <button class="btn primary big hidden" id="btnNextWord">PR&Oacute;XIMA PALAVRA &#9654;</button>
     </div>
 
     <div id="mathUI" class="hidden">
@@ -1208,11 +1209,139 @@ var KART={colors:{R:"#e83a3a",S:"#f5c89a",K:"#222",W:"#ddd",Y:"#ffd54a"},rows:[
   ".KKKK.......KKKK....",
   "..KK.........KK....."]};
 
+/* ---- Pokémon battle sprites ---- */
+var PIKACHU={colors:{Y:"#f5d020",K:"#303030",R:"#e8504a",W:"#fff"},rows:[
+  "..K........K....",
+  "..KK......KK....",
+  "..YK......KY....",
+  "..YYK....KYY....",
+  "...YK....KY.....",
+  "...YYYYYYYY.....",
+  "..YYYYYYYYYY....",
+  "..YYYYYYYYYY....",
+  ".YYKWYYYYWKYY...",
+  ".YYYYYYYYYYYY...",
+  ".RYYYKKKKYYYR...",
+  ".RRYYYYYYYYRR...",
+  "..YYYYYYYYYY....",
+  "..YY.YYYY.YY....",
+  "..KK......KK...."]};
+
+var POKE_OPPONENTS=[
+ {name:"FOLHUDO",colors:{G:"#4aa84a",D:"#2c7a2c",P:"#f06aa0",K:"#222",W:"#fff"},rows:[
+  ".....PPPP.......",
+  "....PPDDPP......",
+  ".....DGGD.......",
+  "....GGGGGG......",
+  "...GGGGGGGG.....",
+  "..GGGGGGGGGG....",
+  "..GWKGGGGWKG....",
+  "..GGGGGGGGGG....",
+  "..GGGKKKKGGG....",
+  "..GGGGGGGGGG....",
+  "...GGGGGGGG.....",
+  "..DD..GG..DD...."]},
+ {name:"FLAMEJA",colors:{O:"#f0902a",Y:"#f5d04a",R:"#e8402a",K:"#222",W:"#fff"},rows:[
+  "...........RR...",
+  "..........RYR...",
+  "..OOOO...RRR....",
+  ".OOOOOO.RR......",
+  ".OWKOO.OO.......",
+  ".OOOOOOO........",
+  ".OOOOOOO........",
+  "..OYYYYO........",
+  "..OYYYYO........",
+  "..OOO.OO........",
+  "..OO...OO......."]},
+ {name:"AGUOSO",colors:{B:"#3a8ae8",L:"#9ad0ff",C:"#a06a3a",D:"#6a4422",K:"#222",W:"#fff"},rows:[
+  "...BBBBBBBB.....",
+  "..BBBBBBBBBB....",
+  ".BBBBBBBBBBBB...",
+  ".BBWKBBBBWKBB...",
+  ".BBBBBBBBBBBB...",
+  ".BBLLBBBBLLBB...",
+  ".BBBKKKKKKBBB...",
+  ".BBBBBBBBBBBB...",
+  "..BBBBBBBBBB....",
+  "...CCCCCCCC.....",
+  "..CCDCDCDCDC....",
+  "..CC......CC...."]},
+ {name:"PEDRÃO",colors:{G:"#9a9aa2",D:"#5a5a62",K:"#222",W:"#fff"},rows:[
+  "...GGGGGGGG.....",
+  "..GGGGGGGGGG....",
+  ".GGGGGGGGGGGG...",
+  ".GGDGGGGGGDGG...",
+  ".GKWGGGGKWGGG...",
+  ".GGGGGGGGGGGG...",
+  ".GGGKKKKKKGGG...",
+  ".GGGGGGGGGGGG...",
+  ".GDGGGGGGGGDG...",
+  "..GGGGGGGGGG....",
+  "..DD......DD...."]},
+ {name:"ALADO",colors:{P:"#8a5ad8",L:"#b89af0",O:"#f0a02a",K:"#222",W:"#fff"},rows:[
+  ".....PPPP.......",
+  "....PPPPPP......",
+  "...PPPPPPPP.....",
+  "..PWKPPPWKPP....",
+  ".OOPPPPPPPP.....",
+  "..PPPPPPPPPP....",
+  "..PLPPPPPPLP....",
+  "..PPLPPPPLPP....",
+  "...PPPPPPPP.....",
+  "....PP..PP......",
+  "....OO..OO......"]}
+];
+
+/* ---- Minecraft sprites ---- */
+var STEVE={colors:{H:"#6a4420",S:"#c89060",C:"#2aa0a0",B:"#3a4ac8",F:"#4a4a52",K:"#222",W:"#fff",M:"#8a5a40"},rows:[
+  ".HHHHHHHH.",
+  ".HHHHHHHH.",
+  ".SSSSSSSS.",
+  ".SWKSSWKS.",
+  ".SSSSSSSS.",
+  ".SSMMMMSS.",
+  "SCCCCCCCCS",
+  "SCCCCCCCCS",
+  "SCCCCCCCCS",
+  ".CCCCCCCC.",
+  ".BBBBBBBB.",
+  ".BBBBBBBB.",
+  ".BBB..BBB.",
+  ".BBB..BBB.",
+  ".FFF..FFF."]};
+
+var CREEPER={colors:{G:"#5ab84a",D:"#3a7a2a",K:"#1a2a1a"},rows:[
+  "GGGGGGGGGGGG",
+  "GGDGGGGGGDGG",
+  "GGGGGGGGGGGG",
+  "GKKGGGGGKKGG",
+  "GKKGGGGGKKGG",
+  "GGGGGKKGGGGG",
+  "GGGGKKKKGGGG",
+  "GGGGKKKKGGGG",
+  "GGGGKGGKGGGG",
+  "GGGGKGGKGGGG",
+  "GGGGGGGGGGGG",
+  "GGDGGGGGGDGG",
+  "GGGGGGGGGGGG",
+  "GGGGGGGGGGGG",
+  "GGG..GG..GGG",
+  "KKK..GG..KKK"]};
+
 function drawSprite(ctx,sp,x,y,scale){
   var rows=sp.rows,colors=sp.colors;
   for(var r=0;r<rows.length;r++)for(var c=0;c<rows[r].length;c++){
     var ch=rows[r][c]; if(ch===".")continue;
     ctx.fillStyle=colors[ch]||"#fff";
+    ctx.fillRect(x+c*scale,y+r*scale,scale,scale);
+  }
+}
+
+/* fill every solid cell with one color (hit-flash / fade silhouettes) */
+function drawSpriteTint(ctx,sp,x,y,scale,color){
+  ctx.fillStyle=color; var rows=sp.rows;
+  for(var r=0;r<rows.length;r++)for(var c=0;c<rows[r].length;c++){
+    if(rows[r][c]===".")continue;
     ctx.fillRect(x+c*scale,y+r*scale,scale,scale);
   }
 }
@@ -1229,11 +1358,37 @@ var KART_THEMES=[
  {sky:"#6ec0ff",ground:"#4ab84a",road:"#5a5a6a",night:false},
  {sky:"#ffb86a",ground:"#e8c46a",road:"#6a5a4a",night:false},
  {sky:"#1a1a4a",ground:"#a8c8e8",road:"#4a4a5a",night:true}];
+var MC_THEMES=[
+ {sky:"#79a6ff",grass:"#5aa83a",grassD:"#4a9030",dirt:"#9a6a3a",stone:"#8a8a92",night:false},
+ {sky:"#f0a060",grass:"#5aa83a",grassD:"#4a9030",dirt:"#9a6a3a",stone:"#8a8a92",night:false},
+ {sky:"#10103a",grass:"#3a7a2a",grassD:"#2c6020",dirt:"#6a4a2a",stone:"#5a5a64",night:true}];
+var PK_THEMES=[
+ {sky:"#8ad0f0",ground:"#7ac84a",groundD:"#5aa83a",plat:"#c8a060",night:false},
+ {sky:"#f0b070",ground:"#c8a060",groundD:"#a07840",plat:"#9a8050",night:false},
+ {sky:"#1a1a40",ground:"#3a3a5a",groundD:"#2a2a44",plat:"#5a5a78",night:true}];
 
 function makeScene(){
   var seed=(Math.random()*1e9)|0, rng=mulberry32(seed);
-  var sc={mode:rng()<0.5?"platform":"kart"};
+  var modes=["platform","kart","minecraft","pokemon"];
+  var sc={mode:modes[(rng()*modes.length)|0]};
   var i,n;
+  if(sc.mode==="minecraft"){
+    sc.mcTheme=MC_THEMES[(rng()*MC_THEMES.length)|0];
+    sc.clouds=[]; n=2+((rng()*3)|0);
+    for(i=0;i<n;i++)sc.clouds.push({x:(rng()*290)|0,y:12+((rng()*30)|0)});
+    sc.trees=[]; n=2+((rng()*3)|0);
+    for(i=0;i<n;i++)sc.trees.push({x:30+((rng()*210)|0)});
+    sc.creepers=[]; if(rng()<0.7)sc.creepers.push({x:80+((rng()*150)|0)});
+    sc.stars=[]; if(sc.mcTheme.night){n=30;for(i=0;i<n;i++)sc.stars.push({x:(rng()*320)|0,y:(rng()*110)|0});}
+    return sc;
+  }
+  if(sc.mode==="pokemon"){
+    sc.pkTheme=PK_THEMES[(rng()*PK_THEMES.length)|0];
+    var o=POKE_OPPONENTS[(rng()*POKE_OPPONENTS.length)|0];
+    sc.opp=o; sc.oppName=o.name;
+    sc.stars=[]; if(sc.pkTheme.night){n=40;for(i=0;i<n;i++)sc.stars.push({x:(rng()*320)|0,y:(rng()*100)|0});}
+    return sc;
+  }
   if(sc.mode==="platform"){
     sc.theme=PLAT_THEMES[(rng()*PLAT_THEMES.length)|0];
     sc.clouds=[]; n=3+((rng()*3)|0);
@@ -1351,6 +1506,147 @@ function drawKartScene(sc,px,bump,t,moving){
     sctx.fillRect(px-8,140,6,2); sctx.fillRect(px-14,146,8,2); sctx.fillRect(px-6,152,5,2);}
 }
 
+/* ---------------- Minecraft scene ---------------- */
+function drawMcTree(x,gy){
+  sctx.fillStyle="#2c7a2c"; sctx.fillRect(x-14,gy-46,40,28);
+  sctx.fillStyle="#256a25";
+  sctx.fillRect(x-10,gy-42,4,4); sctx.fillRect(x+8,gy-38,4,4); sctx.fillRect(x-2,gy-26,4,4); sctx.fillRect(x+14,gy-28,4,4);
+  sctx.fillStyle="#6a4420"; sctx.fillRect(x,gy-18,8,18);
+  sctx.fillStyle="#4a2e14"; sctx.fillRect(x+5,gy-18,3,18);
+}
+function drawDiamondGoal(x,gy,t){
+  sctx.fillStyle="#3ad0d8"; sctx.fillRect(x-2,gy-44,18,18);
+  sctx.fillStyle="#2aa0a8";
+  sctx.fillRect(x-2,gy-44,18,2); sctx.fillRect(x-2,gy-28,18,2);
+  sctx.fillRect(x-2,gy-44,2,18); sctx.fillRect(x+14,gy-44,2,18);
+  sctx.fillStyle="#bff7fb";
+  sctx.fillRect(x+2,gy-40,3,3); sctx.fillRect(x+9,gy-36,3,3); sctx.fillRect(x+4,gy-32,3,3);
+  if(Math.sin(t/200)>0){sctx.fillStyle="#fff"; sctx.fillRect(x+18,gy-46,2,2); sctx.fillRect(x-6,gy-34,2,2);}
+}
+function drawMinecraftScene(sc,px,hop,t,moving){
+  var th=sc.mcTheme,i,x;
+  sctx.fillStyle=th.sky; sctx.fillRect(0,0,320,180);
+  if(th.night){sctx.fillStyle="#fff";
+    for(i=0;i<sc.stars.length;i++)sctx.fillRect(sc.stars[i].x,sc.stars[i].y,1,1);}
+  sctx.fillStyle=th.night?"#e0e0f0":"#f5e84a"; sctx.fillRect(270,18,18,18);
+  sctx.fillStyle="#ffffff";
+  for(i=0;i<sc.clouds.length;i++){var c=sc.clouds[i];
+    sctx.fillRect(c.x,c.y,28,8); sctx.fillRect(c.x+6,c.y-6,16,6);}
+  var gy=148;
+  for(x=0;x<320;x+=16){
+    sctx.fillStyle=th.grass; sctx.fillRect(x,gy,16,6);
+    sctx.fillStyle=th.dirt; sctx.fillRect(x,gy+6,16,10);
+    sctx.fillStyle=th.stone; sctx.fillRect(x,gy+16,16,16);
+    sctx.fillStyle=th.grassD; sctx.fillRect(x+3,gy+2,2,2); sctx.fillRect(x+10,gy+1,2,2);
+    sctx.fillStyle="rgba(0,0,0,0.13)";
+    sctx.fillRect(x,gy,1,32); sctx.fillRect(x,gy+16,16,1);
+  }
+  for(i=0;i<sc.trees.length;i++)drawMcTree(sc.trees[i].x,gy);
+  for(i=0;i<sc.creepers.length;i++)drawSprite(sctx,CREEPER,sc.creepers[i].x|0,gy-32,2);
+  drawDiamondGoal(298,gy,t);
+  var walk=(hop===0)?0:((t/90|0)%2);
+  drawSprite(sctx,STEVE,px|0,(gy-30-hop+walk)|0,2);
+}
+
+/* ---------------- Pokémon battle scene ---------------- */
+function drawEllipsePlat(cx,cy,w,col){
+  sctx.fillStyle=col;
+  sctx.fillRect(cx-w/2,cy,w,6);
+  sctx.fillRect(cx-w/2+5,cy-3,w-10,3);
+  sctx.fillRect(cx-w/2-5,cy+4,w+10,3);
+}
+function drawPokeball(cx,cy){
+  var r=7,yy,w,col;
+  for(yy=-r;yy<=r;yy++){ w=Math.round(Math.sqrt(r*r-yy*yy));
+    col=yy<-1?"#e84040":(yy>1?"#f4f4f4":"#222");
+    sctx.fillStyle=col; sctx.fillRect(cx-w,cy+yy,2*w,1);}
+  sctx.fillStyle="#222"; sctx.fillRect(cx-3,cy-3,6,6);
+  sctx.fillStyle="#f4f4f4"; sctx.fillRect(cx-2,cy-2,4,4);
+  sctx.fillStyle="#888"; sctx.fillRect(cx-1,cy-1,2,2);
+}
+function thLine(x0,y0,x1,y1,w){
+  var dx=x1-x0,dy=y1-y0,n=Math.max(1,Math.max(Math.abs(dx),Math.abs(dy)));
+  for(var i=0;i<=n;i++)sctx.fillRect((x0+dx*i/n)|0,(y0+dy*i/n)|0,w,w);
+}
+function drawBolt(ax,ay,bx,by){
+  sctx.fillStyle="#fff7a0";
+  var pts=[[ax,ay]],n=4;
+  for(var i=1;i<n;i++){var u=i/n;pts.push([ax+(bx-ax)*u+(i%2?8:-8),ay+(by-ay)*u]);}
+  pts.push([bx,by]);
+  for(i=0;i<pts.length-1;i++)thLine(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],3);
+}
+function drawHPBox(x,y,name,hp){
+  sctx.fillStyle="#f0ecd8"; sctx.fillRect(x,y,140,30);
+  sctx.fillStyle="#3a3a3a";
+  sctx.fillRect(x,y,140,2); sctx.fillRect(x,y+28,140,2);
+  sctx.fillRect(x,y,2,30); sctx.fillRect(x+138,y,2,30);
+  sctx.fillStyle="#222"; sctx.font="bold 9px monospace"; sctx.textAlign="left";
+  sctx.fillText(name,x+6,y+12);
+  sctx.fillStyle="#c89000"; sctx.fillText("HP",x+6,y+25);
+  sctx.fillStyle="#444"; sctx.fillRect(x+24,y+17,108,7);
+  sctx.fillStyle=hp>0.5?"#3ad44a":(hp>0.2?"#f0c020":"#e8402a");
+  sctx.fillRect(x+26,y+19,Math.round(104*hp),3);
+}
+function drawCatch(sc,k){
+  var sx=78,sy=116,tx=222,ty=66;
+  if(k<0.4){
+    var u=k/0.4;
+    drawSprite(sctx,sc.opp,206,52,2);
+    drawPokeball((sx+(tx-sx)*u)|0,(sy+(ty-sy)*u-Math.sin(u*Math.PI)*48)|0);
+  }else if(k<0.58){
+    var v=(k-0.4)/0.18;
+    drawSpriteTint(sctx,sc.opp,206,52,2,"rgba(240,240,255,"+(1-v)+")");
+    sctx.fillStyle="rgba(255,250,180,"+(0.7*(1-v))+")"; sctx.fillRect(198,44,48,46);
+    drawPokeball(tx,(ty+(76-ty)*v)|0);
+  }else{
+    var w=(k-0.58)/0.42, wob=Math.sin(w*Math.PI*3)*5*(1-w);
+    drawPokeball((222+wob)|0,76);
+  }
+}
+function drawPikachuTail(x,y){
+  sctx.fillStyle="#f5d020";
+  sctx.fillRect(x-4,y+24,8,4); sctx.fillRect(x,y+18,8,4);
+  sctx.fillRect(x-6,y+12,8,4); sctx.fillRect(x-2,y+6,8,4);
+  sctx.fillStyle="#8a5a18"; sctx.fillRect(x-4,y+28,8,3);
+}
+function drawPokemonScene(sc,p,k){
+  var th=sc.pkTheme,i;
+  sctx.fillStyle=th.sky; sctx.fillRect(0,0,320,180);
+  if(th.night){sctx.fillStyle="#fff";
+    for(i=0;i<sc.stars.length;i++)sctx.fillRect(sc.stars[i].x,sc.stars[i].y,1,1);}
+  sctx.fillStyle=th.ground; sctx.fillRect(0,118,320,62);
+  sctx.fillStyle=th.groundD; sctx.fillRect(0,118,320,3);
+  drawEllipsePlat(222,86,76,th.plat);
+  drawEllipsePlat(60,150,90,th.plat);
+
+  var oppHP=clamp(1-p/GOAL,0,1);
+  var captured=p>=GOAL-0.001;
+  var finishing=!!state.anim&&state.anim.to>=GOAL;
+  var attacking=!!state.anim&&state.anim.to<GOAL;
+  var kk=k<0?1:k;
+
+  var ph=attacking?-Math.abs(Math.sin(kk*Math.PI))*5:0;
+  drawPikachuTail(44,110);
+  drawSprite(sctx,PIKACHU,44,(110+ph)|0,2);
+
+  if(finishing){
+    drawCatch(sc,kk);
+  }else if(captured){
+    drawPokeball(222,76);
+    sctx.fillStyle="#fff7c0";
+    sctx.fillRect(210,64,2,2); sctx.fillRect(238,70,2,2); sctx.fillRect(224,56,2,2);
+  }else{
+    var shake=attacking?Math.sin(kk*Math.PI*8)*3*(1-kk):0;
+    drawSprite(sctx,sc.opp,(206+shake)|0,52,2);
+    if(attacking){
+      if(kk<0.55)drawBolt(80,116,214,66);
+      if(kk<0.4){sctx.fillStyle="rgba(255,255,255,"+(0.6*(1-kk/0.4))+")"; sctx.fillRect(204,50,38,34);}
+    }
+  }
+  drawHPBox(8,10,sc.oppName,oppHP);
+  drawHPBox(172,116,"PIKACHU",1);
+}
+
 /* ============================ game state ============================ */
 var state={
   screen:"menu",        /* menu | play | complete | win */
@@ -1376,18 +1672,20 @@ function heroX(p){ /* progress 0..10 -> x position */
 
 /* render loop */
 function frame(t){
-  var p=state.progress,hop=0,moving=false;
+  var p=state.progress,hop=0,moving=false,k=-1,m=state.scene.mode;
   if(state.anim){
-    var k=clamp((t-state.anim.t0)/600,0,1);
+    k=clamp((t-state.anim.t0)/600,0,1);
     p=state.anim.from+(state.anim.to-state.anim.from)*easeOut(k);
-    if(state.scene.mode==="platform")hop=Math.sin(Math.PI*k)*18;
-    else hop=Math.abs(Math.sin(k*Math.PI*3))*3;
+    if(m==="kart")hop=Math.abs(Math.sin(k*Math.PI*3))*3;
+    else hop=Math.sin(Math.PI*k)*18;
     moving=k<1;
     if(k>=1){var done=state.anim.to;state.anim=null;
       if(done>=GOAL)levelComplete();}
   }
-  if(state.scene.mode==="platform")drawPlatformScene(state.scene,heroX(p),hop,t);
-  else drawKartScene(state.scene,heroX(p),hop,t,moving);
+  if(m==="platform")drawPlatformScene(state.scene,heroX(p),hop,t);
+  else if(m==="kart")drawKartScene(state.scene,heroX(p),hop,t,moving);
+  else if(m==="minecraft")drawMinecraftScene(state.scene,heroX(p),hop,t,moving);
+  else drawPokemonScene(state.scene,p,k);
 
   if(state.screen==="complete"||state.screen==="win"){
     /* confetti + banner */
@@ -1426,11 +1724,17 @@ function renderPips(){
 }
 renderPips();
 
-function modeName(){return state.scene.mode==="platform"?"PLATAFORMAS":"CORRIDA DE KART";}
+function modeName(){
+  var m=state.scene.mode;
+  if(m==="platform")return "PLATAFORMAS";
+  if(m==="kart")return "CORRIDA DE KART";
+  if(m==="minecraft")return "MUNDO CÚBICO";
+  return "PIKACHU vs "+state.scene.oppName;
+}
 
 /* ============================ word game ============================ */
 var wctx=$("wordCanvas").getContext("2d");
-var word={item:null,needed:1,selected:[],dead:[]};
+var word={item:null,needed:1,selected:[],dead:[],solved:false};
 var lastWord="";
 
 /* accent-insensitive matching: the keyboard only has A-Z */
@@ -1443,7 +1747,9 @@ function startWordRound(){
     return distinctLetters(s.word)>=state.level && s.word!==lastWord;});
   word.item=pool[(Math.random()*pool.length)|0];
   lastWord=word.item.word;
-  word.needed=state.level; word.selected=[]; word.dead=[];
+  word.needed=state.level; word.selected=[]; word.dead=[]; word.solved=false;
+  $("btnCheck").classList.remove("hidden");
+  $("btnNextWord").classList.add("hidden");
   /* draw image */
   wctx.clearRect(0,0,24,24);
   var sp=word.item,wpx=sp.rows[0].length,hpx=sp.rows.length;
@@ -1465,7 +1771,7 @@ function renderLetters(){
 }
 
 function tapLetter(ch){
-  if(state.screen!=="play"||state.game!=="word"||state.anim)return;
+  if(state.screen!=="play"||state.game!=="word"||state.anim||word.solved)return;
   if(word.dead.indexOf(ch)>=0)return;
   var i=word.selected.indexOf(ch);
   if(i>=0)word.selected.splice(i,1);
@@ -1483,13 +1789,18 @@ function paintLetters(){
 function updateCheck(){ $("btnCheck").disabled=word.selected.length!==word.needed; }
 
 $("btnCheck").onclick=function(){
-  if(word.selected.length!==word.needed||state.anim)return;
+  if(word.selected.length!==word.needed||state.anim||word.solved)return;
   var w=word.item.word, wn=normalize(w);
   var wrong=word.selected.filter(function(ch){return wn.indexOf(ch)<0;});
   if(wrong.length===0){
-    setMsg("CORRETO! A palavra era "+w+"!","good");
+    word.solved=true;
+    setMsg("CORRETO! A palavra era "+w+"! Veja a imagem e siga quando quiser.","good");
     $("blanks").textContent=w.split("").join(" ");
-    advance(function(){ if(state.progress<GOAL)startWordRound(); });
+    stepForward();
+    if(state.progress<GOAL){
+      $("btnCheck").classList.add("hidden");
+      $("btnNextWord").classList.remove("hidden");
+    }
   }else{
     wrong.forEach(function(ch){
       word.dead.push(ch);
@@ -1497,6 +1808,11 @@ $("btnCheck").onclick=function(){
     sWrong(); paintLetters(); updateCheck();
     setMsg(wrong.join(", ")+(wrong.length>1?" não estão":" não está")+" na palavra - tente outra vez!","bad");
   }
+};
+
+$("btnNextWord").onclick=function(){
+  if(state.screen!=="play"||state.game!=="word")return;
+  startWordRound();
 };
 
 /* ============================ math game ============================ */
@@ -1545,7 +1861,8 @@ $("btnOk").onclick=function(){
   if(state.screen!=="play"||state.game!=="math"||math.typed===""||state.anim)return;
   if(parseInt(math.typed,10)===math.answer){
     setMsg("CORRETO! "+math.a+" "+OPS[math.op].sym+" "+math.b+" = "+math.answer,"good");
-    advance(function(){ if(state.progress<GOAL)startMathRound(); });
+    stepForward();
+    if(state.progress<GOAL)setTimeout(function(){ if(state.screen==="play")startMathRound(); },900);
   }else{
     sWrong(); math.typed="";
     renderEquation();
@@ -1554,12 +1871,11 @@ $("btnOk").onclick=function(){
 };
 
 /* ============================ progression ============================ */
-function advance(nextRound){
+function stepForward(){
   sCorrect();
   state.anim={from:state.progress,to:state.progress+1,t0:performance.now()};
   state.progress++;
   renderPips();
-  if(state.progress<GOAL)setTimeout(function(){ if(state.screen==="play")nextRound(); },900);
 }
 
 function levelComplete(){
@@ -1605,8 +1921,11 @@ document.addEventListener("keydown",function(e){
   if(state.screen!=="play")return;
   var k=e.key.toUpperCase();
   if(state.game==="word"){
-    if(k.length===1&&k>="A"&&k<="Z")tapLetter(k);
-    if(e.key==="Enter"&&!$("btnCheck").disabled)$("btnCheck").onclick();
+    if(!word.solved&&k.length===1&&k>="A"&&k<="Z")tapLetter(k);
+    if(e.key==="Enter"||e.key===" "){
+      if(!$("btnNextWord").classList.contains("hidden"))$("btnNextWord").onclick();
+      else if(!$("btnCheck").disabled)$("btnCheck").onclick();
+    }
   }else if(state.game==="math"){
     if(k.length===1&&k>="0"&&k<="9")tapDigit(k);
     if(e.key==="Backspace")$("btnDel").onclick();
